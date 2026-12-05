@@ -80,15 +80,18 @@ resource "ovh_domain_zone_record" "g4b_ovh_visio_v6" {
 # ----------------------------------------------------------------------
 # Work dev server
 # ----------------------------------------------------------------------
-# Own name for the claude-chef-ui web view on the shared work dev server: cookies are scoped by
-# host name, not port, so under the shared name they would also go to colleagues' services.
-# IPv4 only. The CAA above does not matter here: the view serves a self-signed certificate.
+# Own name for the claude-chef-ui web view on the shared work dev server (fixed port in Gabriel's
+# range): the work host name stays out of public repos (Authelia redirect_uri, certificate), and
+# the view's cookies, scoped by host name, not port, do not go to colleagues' services under the
+# shared name. IPv4 only.
+# The view serves a self-signed certificate, so the CAA above does not apply to it; it still keeps
+# anyone else from getting a public certificate for this name.
 resource "ovh_domain_zone_record" "g4b_ovh_sdev_v4" {
   zone      = data.ovh_domain_zone.g4b_ovh.name
   subdomain = "sdev"
   fieldtype = "A"
   ttl       = local.domain_ttl
-  target    = "5.196.197.1"
+  target    = "5.196.197.1" # public (NAT) address of the shared work dev server
 }
 
 # ----------------------------------------------------------------------
