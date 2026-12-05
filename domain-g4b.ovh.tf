@@ -78,6 +78,20 @@ resource "ovh_domain_zone_record" "g4b_ovh_visio_v6" {
 }
 
 # ----------------------------------------------------------------------
+# Work dev server
+# ----------------------------------------------------------------------
+# Own name for the claude-chef-ui web view on the shared work dev server: cookies are scoped by
+# host name, not port, so under the shared name they would also go to colleagues' services.
+# IPv4 only. The CAA above does not matter here: the view serves a self-signed certificate.
+resource "ovh_domain_zone_record" "g4b_ovh_sdev_v4" {
+  zone      = data.ovh_domain_zone.g4b_ovh.name
+  subdomain = "sdev"
+  fieldtype = "A"
+  ttl       = local.domain_ttl
+  target    = "5.196.197.1"
+}
+
+# ----------------------------------------------------------------------
 # Migadu
 # ----------------------------------------------------------------------
 module "g4b_ovh_migadu" {
